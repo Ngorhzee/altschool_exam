@@ -1,0 +1,69 @@
+---
+
+- name: installs Nginx as webserver and deploy a html web page
+  hosts: webservers
+  become: yes
+
+  vars:
+    web_root: /var/www/html
+    index_path: "{{web_root}}/index.html"
+
+  tasks:
+    - name: apt update
+      apt:
+        name: "*"
+        state: latest
+        update_cache: yes
+
+    - name: install Nginx
+      apt: 
+        name: nginx
+        state: present
+
+    - name: ensure Nginx is started
+      systemd:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Fetch instance local (private) IPv4 from metadata
+      command: curl -s http://169.254.169.254/latest/meta-data/local-ipv4
+      register: local_ipv4
+      changed_when: false
+
+    - name: Create web root directory (if not exists)
+      file:
+        path: "{{ web_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+    - name: Install ufw
+      apt:
+        name: ufw
+        state: present
+
+    - name: Enable UFW firewall
+      ufw:
+        state: enabled
+        policy: allow
+    - name: Allow HTTP traffic through UFW firewall
+      ufw:
+        rule: allow
+        port: '80'
+        proto: tcp
+
+    - name: Deploy index.html from template with instance IP
+      template:
+        src: templates/index.html.j2
+        dest: "{{ index_path }}"
+        owner: root
+        group: root
+        mode: "0644"
+      vars:
+        instance_ip: "{{ local_ipv4.stdout }}"
+
+    - name: Restart nginx to pick up new content
+      systemd:
+        name: nginx
+        state: restarted

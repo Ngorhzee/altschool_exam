@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>EC2 Instance Info</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 80px; }
+    .card { display: inline-block; padding: 20px; border: 2px solid #333; border-radius: 8px; box-shadow: 2px 2px 10px rgba(0,0,0,0.15); }
+    small { color: #666; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>EC2 Instance Info</h2>
+    <p>This page was deployed on instance with private IP:</p>
+    <h1>{{ ansible_default_ipv4.address }}</h1>
+    <p><small>Served by NGINX on this instance</small></p>
+  </div>
+</body>
+</html>
